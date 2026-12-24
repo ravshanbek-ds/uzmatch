@@ -21,6 +21,11 @@ const labels = {
 };
 let en = location.hash === "#en" ? 1 : 0;
 
+const copyStatus = document.createElement("div");
+copyStatus.setAttribute("role", "status");
+el("copy").parentElement.after(copyStatus);
+let copyRequest = 0;
+
 function render() {
   const source = el("source").value, query = el("query").value;
   const loose = el("loose").checked, whole = el("whole").checked;
@@ -54,7 +59,8 @@ function render() {
     "    for hit in finditer(text, query, loose=loose, whole_word=" + (whole ? "True" : "False") + "):",
     "        print(hit.start, hit.end, hit.text)"];
   el("python").textContent = code.join("\n");
-  el("copy").textContent = labels.copy[en];
+  copyRequest++;
+  copyStatus.textContent = "";
 }
 
 function translate() {
@@ -75,15 +81,21 @@ for (const button of document.querySelectorAll("[data-id]")) button.onclick = ()
   render();
 };
 el("copy").onclick = async () => {
+  const request = ++copyRequest;
+  copyStatus.textContent = "";
   try {
     await navigator.clipboard.writeText(el("python").textContent);
-    el("copy").textContent = en ? "Copied" : "Nusxalandi";
+    if (request !== copyRequest) return;
+    copyStatus.textContent = en ? "Copied" : "Nusxalandi";
   } catch {
+    if (request !== copyRequest) return;
     const range = document.createRange();
     range.selectNodeContents(el("python"));
     window.getSelection().removeAllRanges();
     window.getSelection().addRange(range);
-    el("copy").textContent = en ? "Press Ctrl+C" : "Ctrl+C bosing";
+    copyStatus.textContent = en
+      ? "Code selected. Choose Copy from the menu or use your keyboard shortcut."
+      : "Kod belgilandi. Menyudan “Nusxalash”ni tanlang yoki klaviatura yorlig‘idan foydalaning.";
   }
 };
 translate();
