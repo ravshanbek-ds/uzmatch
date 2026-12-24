@@ -5,7 +5,12 @@ const samples = [
   ["g'isht", "Ғишт · Gʻisht · g’isht\nҒиштдан қурилган уй", false, true],
   ["olma", "Olma · олма\nOʻlma · ўлма", false, true]
 ];
+const restore = document.createElement("button");
+restore.id = "restore";
+restore.hidden = true;
+el("sampleLabel").parentElement.append(restore);
 const labels = {
+  restore: ["Matnimni tiklash", "Restore my text"],
   queryLabel: ["Qidiruv so‘zi", "Search for"],
   textLabel: ["Matn", "Your text"],
   markLabel: ["Apostroflarni e’tiborsiz qoldirish", "Ignore apostrophes"],
@@ -69,10 +74,34 @@ function translate() {
 }
 el("locale").onclick = () => { location.hash = en ? "uz" : "en"; };
 window.onhashchange = () => { en = location.hash === "#en" ? 1 : 0; translate(); };
-for (const id of ["source","query","loose","whole"]) el(id).addEventListener("input", render);
-for (const button of document.querySelectorAll("[data-id]")) button.onclick = () => {
-  [el("query").value, el("source").value, el("loose").checked, el("whole").checked] = samples[button.dataset.id];
+let edited = false;
+let saved = null;
+for (const id of ["source","query","loose","whole"]) {
+  el(id).addEventListener("input", () => {
+    edited = true;
+    render();
+  });
+}
+
+function applyExample(values) {
+  [el("query").value, el("source").value, el("loose").checked, el("whole").checked] = values;
   render();
+}
+
+for (const button of document.querySelectorAll("[data-id]")) button.onclick = () => {
+  if (edited) {
+    saved = [el("query").value, el("source").value, el("loose").checked, el("whole").checked];
+    restore.hidden = false;
+    edited = false;
+  }
+  applyExample(samples[button.dataset.id]);
+};
+restore.onclick = () => {
+  applyExample(saved);
+  saved = null;
+  edited = true;
+  restore.hidden = true;
+  el("query").focus();
 };
 el("copy").onclick = async () => {
   try {
