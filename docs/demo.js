@@ -43,7 +43,9 @@ function render() {
   }
   if (spans?.length > 5) badges.append("+" + (spans.length - 5));
   el("count").textContent = spans ? spans.length + (en ? (spans.length === 1 ? " match" : " matches") : " ta") : "—";
-  el("hint").textContent = !spans ? ["Qidiruv so‘zini kiriting.", "Enter a searchable word."][en]
+  el("hint").textContent = !source.trim() ? ["Qidirish uchun matn kiriting.", "Enter text to search."][en]
+    : !spans ? ["Qidiruv so‘zini kiriting.", "Enter a searchable word."][en]
+    : !spans.length ? ["Moslik topilmadi. Boshqa so‘z kiriting.", "No matches. Try another word."][en]
     : loose ? ["Apostrofsiz qidiruvda olma va oʻlma bir xil hisoblanadi.", "Ignoring apostrophes makes olma and oʻlma match the same query."][en]
     : ["[a:b] matndagi a-belgidan b-belgigacha bo‘lgan qism. Hisob 0 dan boshlanadi, b kirmaydi.", "[a:b] gives the original Python slice. The first index is zero and the end is excluded."][en];
   const code = ["# python -m pip install uzmatch", "from uzmatch import finditer, search_key", "", "text = " + JSON.stringify(source),
