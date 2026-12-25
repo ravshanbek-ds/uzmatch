@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Prepare a reusable `Query` for repeated searches. The CLI now prepares the query once per stream.
+- Search a top-level JSON Lines string with `--json-field KEY`. Spans refer to the decoded field.
+- Show stdin, file and JSON Lines examples, positions and exit codes in `--help`.
+
 ## 0.3.0
 
 - Match the new Uzbek Latin letters `ö`, `ğ`, `ş` and `ç` with `oʻ`, `gʻ`, `sh`, `ch` and their Cyrillic forms. Rebuild stored keys if your data includes any of these letters, including in names from other languages.

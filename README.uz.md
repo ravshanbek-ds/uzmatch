@@ -4,7 +4,7 @@
 
 Python 3.10 yoki yangiroq · MIT · Qoʻshimcha kutubxona talab qilinmaydi
 
-**[UzMatch 0.3.0](https://pypi.org/project/uzmatch/0.3.0/)** · `oʻzbekiston` deb qidirsangiz, `Ўзбекистон`, `O‘zbekiston` va `Özbekiston` topiladi. `--count` barcha mosliklarni sanaydi. [Birinchi vazifangizni tanlang](https://github.com/ravshanbek-ds/uzmatch/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20no%3Aassignee%20comments%3A0).
+**UzMatch 0.4.0** · [PyPI](https://pypi.org/project/uzmatch/) · `oʻzbekiston` deb qidirsangiz, `Ўзбекистон`, `O‘zbekiston` va `Özbekiston` topiladi. `--count` barcha mosliklarni sanaydi. [Birinchi vazifangizni tanlang](https://github.com/ravshanbek-ds/uzmatch/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20no%3Aassignee%20comments%3A0).
 
 UzMatch lotin va kirill yozuvidagi oʻzbekcha matndan soʻz qidiradi. Masalan, mijoz `qoqon` deb yozsa, katalogdagi `Qo‘qon` va `Қўқон` nomlarini topish mumkin. Natijada katalogdagi asl yozuv saqlanadi.
 
@@ -59,6 +59,30 @@ assert search_key("G‘ijduvon") == search_key("Ғиждувон")
 ```
 
 Bir nechta yozuv bir xil kalit berishi mumkin. Jadvalda asl nomni ham saqlang. Dastur matnni tarjima qilmaydi. Ayrim oʻzlashma soʻzlar va noodatiy imloda natija farq qilishi mumkin.
+
+## JSON Lines faylida qidirish (0.4.0)
+
+`places.jsonl` faylida `{"name":"Yangi Тошкент","notes":"Toshkent"}` qatori bor. Faqat ismni qidirish uchun quyidagi buyruqni ishlating.
+
+```sh
+uzmatch toshkent places.jsonl --json-field name
+```
+
+```jsonl
+{"line": 1, "start": 6, "end": 13, "text": "Тошкент"}
+```
+
+Pozitsiyalar JSON oʻqilgandan keyingi `name` matnida hisoblanadi. Kalit yuqori darajadagi maydon nomiga aynan mos kelishi kerak. Boʻsh qatorlar, yoʻq yoki matn boʻlmagan maydonlar oʻtkazib yuboriladi. JSON xato boʻlsa yoki qator obyekt boʻlmasa, dastur qator raqamini koʻrsatib, 2 kodi bilan toʻxtaydi. Avvalgi natijalar ekranga chiqqan boʻlishi mumkin. Mosliklarni sanash uchun `--count` qoʻshing. Fayl berilmasa, dastur standart kirishdan oʻqiydi.
+
+Bir soʻrovni koʻp matnda ishlatish uchun uni bir marta tayyorlang. Qidiruv kaliti boʻsh boʻlsa, `Query` yaratilganda `ValueError` yuz beradi.
+
+```python
+from uzmatch import Query
+
+query = Query("toshkent", whole_word=True)
+for name in ["Тошкент", "Toşkent", "Toshkentda"]:
+    print([hit.text for hit in query.finditer(name)])
+```
 
 ## Faylda tekshirish
 

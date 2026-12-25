@@ -1,10 +1,10 @@
 """Uzbek Latin/Cyrillic search with offsets into the original string."""
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from html import escape
 
-__all__ = ["Match", "finditer", "highlight_html", "search_key"]
+__all__ = ["Match", "Query", "finditer", "highlight_html", "search_key"]
 
 _CYR = {
     "а": "a",
@@ -100,6 +100,26 @@ def search_key(text: str, *, loose: bool = False) -> str:
     return "".join(key for _, _, key in _units(text, loose))
 
 
+@dataclass(frozen=True)
+class Query:
+    """Prepare a literal search once for many texts. Invalid queries fail immediately."""
+
+    query: str
+    loose: bool = field(default=False, kw_only=True)
+    whole_word: bool = field(default=False, kw_only=True)
+    _needle: str = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        needle = search_key(self.query, loose=self.loose)
+        if not needle:
+            raise ValueError("query has no searchable characters")
+        object.__setattr__(self, "_needle", needle)
+
+    def finditer(self, text: str) -> Iterator[Match]:
+        """Yield original spans for one text, independent of previous searches."""
+        return _finditer(text, self._needle, self.loose, self.whole_word)
+
+
 def finditer(
     text: str, query: str, *, loose: bool = False, whole_word: bool = False
 ) -> Iterator[Match]:
@@ -109,9 +129,10 @@ def finditer(
     boundaries treat letters, digits, underscores and internal marks as word
     characters. Raises ValueError if the query has no searchable characters.
     """
-    needle = search_key(query, loose=loose)
-    if not needle:
-        raise ValueError("query has no searchable characters")
+    yield from Query(query, loose=loose, whole_word=whole_word).finditer(text)
+
+
+def _finditer(text: str, needle: str, loose: bool, whole_word: bool) -> Iterator[Match]:
 
     parts: list[str] = []
     # Each key position maps back to its source unit. None blocks a match

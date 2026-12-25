@@ -82,6 +82,57 @@ class CLITests(unittest.TestCase):
             capture_output=True,
         )
 
+    def test_help_examples(self):
+        result = self.invoke("--help")
+        self.assertEqual(result.returncode, 0)
+        for phrase in (
+            "echo Toshkent | uzmatch",
+            "places.txt --whole-word",
+            "one-based",
+            "zero-based",
+            "exclusive end",
+            "1 no matches",
+            "2 invalid input",
+        ):
+            self.assertIn(phrase, " ".join(result.stdout.split()))
+
+    def test_json_field_offsets(self):
+        data = '\n{"notes":"Toshkent"}\n{"name":null}\n{"name":12}\n'
+        data += '{"name":"🍎 \\u0422ошкент Toşkent"}\n'
+        result = self.invoke("toshkent", "--json-field", "name", text=data)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            [json.loads(s) for s in result.stdout.splitlines()],
+            [
+                {"line": 5, "start": 2, "end": 9, "text": "Тошкент"},
+                {"line": 5, "start": 10, "end": 17, "text": "Toşkent"},
+            ],
+        )
+
+    def test_json_count(self):
+        result = self.invoke(
+            "--count",
+            "--whole-word",
+            "--loose",
+            "olma",
+            "--json-field",
+            "a.b",
+            text='{"a.b":"ölma olmalar olma"}\n',
+        )
+        self.assertEqual((result.returncode, result.stdout), (0, "2\n"))
+
+    def test_json_missing(self):
+        result = self.invoke("olma", "--json-field", "name", text='{"notes":"olma"}')
+        self.assertEqual((result.returncode, result.stdout), (1, ""))
+
+    def test_json_error(self):
+        for bad in ("[1]", "{", '{"name":NaN}', r'{"name":"\ud800"}'):
+            result = self.invoke(
+                "--count", "olma", "--json-field", "name", text='{"name":"olma"}\n' + bad
+            )
+            self.assertEqual((result.returncode, result.stdout), (2, ""))
+            self.assertIn("stdin:2:", result.stderr)
+
     def test_stream(self):
         r = self.invoke("toshkent", "--whole-word")
         self.assertEqual(r.returncode, 0, r.stderr)

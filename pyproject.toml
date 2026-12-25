@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "uzmatch"
-version = "0.3.0"
+version = "0.4.0"
 description = "Search Uzbek Latin and Cyrillic text and return exact original spans"
 requires-python = ">=3.10"
 readme = "README.md"

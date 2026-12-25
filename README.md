@@ -6,7 +6,7 @@
 
 Python 3.10+ · MIT · No runtime dependencies
 
-**[UzMatch 0.3.0](https://pypi.org/project/uzmatch/0.3.0/)** · One query for `oʻzbekiston` finds `Ўзбекистон`, `O‘zbekiston` and `Özbekiston`. Use `--count` to count matches across lines. [Find a first task](https://github.com/ravshanbek-ds/uzmatch/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20no%3Aassignee%20comments%3A0) or [read the contribution guide](https://github.com/ravshanbek-ds/uzmatch/blob/main/CONTRIBUTING.md).
+**UzMatch 0.4.0** · [PyPI](https://pypi.org/project/uzmatch/) · One query for `oʻzbekiston` finds `Ўзбекистон`, `O‘zbekiston` and `Özbekiston`. Use `--count` to count matches across lines. [Find a first task](https://github.com/ravshanbek-ds/uzmatch/issues?q=is%3Aopen%20is%3Aissue%20label%3A%22good%20first%20issue%22%20no%3Aassignee%20comments%3A0) or [read the contribution guide](https://github.com/ravshanbek-ds/uzmatch/blob/main/CONTRIBUTING.md).
 
 A customer types `o'zbekiston`. The document says `Ўзбекистон`. UzMatch returns the exact substring and its location, even when one Cyrillic character expands into several Latin characters.
 
@@ -65,6 +65,30 @@ for name in ["Qoʻqon", "Қўқон", "Qarshi"]:
     places[search_key(name)].append(name)
 
 assert places[search_key("qo'qon")] == ["Qoʻqon", "Қўқон"]
+```
+
+## Search JSON Lines (0.4.0)
+
+Given a line like `{"name":"Yangi Тошкент","notes":"Toshkent"}` in `places.jsonl`, search just the name:
+
+```sh
+uzmatch toshkent places.jsonl --json-field name
+```
+
+```jsonl
+{"line": 1, "start": 6, "end": 13, "text": "Тошкент"}
+```
+
+Offsets index the decoded field. The key is literal and top-level. Blank lines and missing or non-string fields are skipped. Invalid JSON or a non-object row stops the search with exit code 2 and the physical line number. Earlier output may already have printed. Use `--count` to count matches or omit the file for stdin.
+
+For repeated searches, prepare a query once. An empty search key raises `ValueError` at construction.
+
+```python
+from uzmatch import Query
+
+query = Query("toshkent", whole_word=True)
+for name in ["Тошкент", "Toşkent", "Toshkentda"]:
+    print([hit.text for hit in query.finditer(name)])
 ```
 
 ## Search a file
