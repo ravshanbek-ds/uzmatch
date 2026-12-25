@@ -16,9 +16,7 @@ not valid JSON
 """
 
 
-def search_names(
-    lines: Iterable[str], query: str
-) -> Iterator[tuple[int, str, int, int]]:
+def search_names(lines: Iterable[str], query: str) -> Iterator[tuple[int, str, int, int]]:
     """Skip blanks, invalid JSON and rows without an integer ID or string name."""
     for line in lines:
         if not line.strip():
