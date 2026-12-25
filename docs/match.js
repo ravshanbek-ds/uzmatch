@@ -1,15 +1,15 @@
 // Browser preview of UzMatch 0.2.0. Spans count Unicode code points as in Python.
 "use strict";
 function prepare(text, loose) {
-  const letters = [..."абвгдеёжзийклмнопрстуфхцчшъьэюяўқғҳ"];
-  const latin = "a b v g d e yo j z i y k l m n o p r s t u f x ts ch sh '  e yu ya o' q g' h".split(" ");
+  const letters = [..."абвгдеёжзийклмнопрстуфхцчшъьэюяўқғҳöğşç"];
+  const latin = "a b v g d e yo j z i y k l m n o p r s t u f x ts ch sh '  e yu ya o' q g' h o' g' sh ch".split(" ");
   const marks = new Set("'ʻʼ‘’\x60´ʹ＇");
   const src = Array.from(text), starts = new Map(), ends = new Map();
   let key = "", prev = "";
   for (let i = 0; i < src.length;) {
     const start = i;
     let ch = src[i++].toLowerCase();
-    if ((/[уи]/u.test(ch) && src[i] === "\u0306") || (ch === "е" && src[i] === "\u0308")) {
+    if (/^([уиg]\u0306|[еo]\u0308|[sc]\u0327)$/u.test(ch + src[i])) {
       ch = (ch + src[i++]).normalize("NFC");
     }
     let part = latin[letters.indexOf(ch)] ?? ch;
