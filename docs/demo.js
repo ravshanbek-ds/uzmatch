@@ -31,13 +31,46 @@ copyStatus.setAttribute("role", "status");
 el("copy").parentElement.after(copyStatus);
 let copyRequest = 0;
 
+function renderBadges(spans, chars) {
+  const badges = el("spans");
+  const limit = 5;
+  badges.replaceChildren();
+
+  function appendBadges(matches) {
+    for (const [a,b] of matches) {
+      const badge = document.createElement("span");
+      badge.textContent = "[" + a + ":" + b + "] " + chars.slice(a,b).join("");
+      badges.append(badge);
+    }
+  }
+
+  appendBadges(spans.slice(0, limit));
+  if (spans.length <= limit) return;
+
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  badges.append(toggle);
+  function setExpanded(expanded) {
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.textContent = expanded
+      ? ["Kamroq ko‘rsatish", "Show fewer"][en]
+      : ["Barchasini ko‘rsatish", "Show all"][en] + " (" + spans.length + ")";
+    if (expanded) {
+      appendBadges(spans.slice(limit));
+    } else {
+      while (toggle.nextSibling) toggle.nextSibling.remove();
+    }
+  }
+  setExpanded(false);
+  toggle.onclick = () => setExpanded(toggle.getAttribute("aria-expanded") !== "true");
+}
+
 function render() {
   const source = el("source").value, query = el("query").value;
   const loose = el("loose").checked, whole = el("whole").checked;
   const spans = search(source, query, loose, whole);
-  const chars = Array.from(source), preview = el("preview"), badges = el("spans");
+  const chars = Array.from(source), preview = el("preview");
   preview.replaceChildren();
-  badges.replaceChildren();
   let last = 0;
   for (const [a,b] of spans || []) {
     const mark = document.createElement("mark");
@@ -46,12 +79,7 @@ function render() {
     last = b;
   }
   preview.append(chars.slice(last).join(""));
-  for (const [a,b] of (spans || []).slice(0,5)) {
-    const badge = document.createElement("span");
-    badge.textContent = "[" + a + ":" + b + "] " + chars.slice(a,b).join("");
-    badges.append(badge);
-  }
-  if (spans?.length > 5) badges.append("+" + (spans.length - 5));
+  renderBadges(spans || [], chars);
   el("count").textContent = spans ? spans.length + (en ? (spans.length === 1 ? " match" : " matches") : " ta") : "—";
   el("hint").textContent = !source.trim() ? ["Qidirish uchun matn kiriting.", "Enter text to search."][en]
     : !spans ? ["Qidiruv so‘zini kiriting.", "Enter a searchable word."][en]
